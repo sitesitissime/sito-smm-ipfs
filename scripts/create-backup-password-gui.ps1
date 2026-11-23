@@ -7,7 +7,7 @@ $secretDir = Join-Path $projectRoot '.local\secrets'
 $protectedPath = Join-Path $secretDir 'backup-password.dpapi'
 
 $form = [Windows.Forms.Form]::new()
-$form.Text = 'Password backup Nomad Echo'
+$form.Text = 'Password backup Meridian Blue Orca'
 $form.StartPosition = 'CenterScreen'
 $form.ClientSize = [Drawing.Size]::new(460, 210)
 $form.FormBorderStyle = 'FixedDialog'

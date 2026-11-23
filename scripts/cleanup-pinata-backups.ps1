@@ -30,9 +30,10 @@ do {
   $rows = @($result.rows)
   foreach ($row in $rows) {
     $allPins.Add($row)
-    $isNomadBackup = $row.metadata.keyvalues.sync_site -eq 'nomad-echo'
-    $isLegacyNomadBackup = $row.metadata.name -eq 'Sito SMM - Nomad Echo'
-    if ($isNomadBackup -or $isLegacyNomadBackup) { $pins.Add($row) }
+    $isCurrentBackup = $row.metadata.keyvalues.sync_site -eq 'meridian-blue-orca'
+    $isFormerBackup = $row.metadata.keyvalues.sync_site -eq 'nomad-echo'
+    $isLegacyBackup = $row.metadata.name -eq 'Sito SMM - Nomad Echo'
+    if ($isCurrentBackup -or $isFormerBackup -or $isLegacyBackup) { $pins.Add($row) }
   }
   $offset += $rows.Count
 } while ($rows.Count -eq 1000)
@@ -59,17 +60,17 @@ if ($RequiredFreeBytes -gt 0) {
     }
   }
   if (($afterRetention + $RequiredFreeBytes) -gt $StorageLimitBytes) {
-    throw 'Spazio Pinata insufficiente senza rimuovere backup estranei a Nomad Echo.'
+    throw 'Spazio Pinata insufficiente senza rimuovere backup estranei a Meridian Blue Orca.'
   }
 }
 
 foreach ($pin in $obsolete) {
   $cid = $pin.ipfs_pin_hash
-  if ($PSCmdlet.ShouldProcess($cid, 'Rimuovi vecchio backup cifrato Nomad Echo da Pinata')) {
+  if ($PSCmdlet.ShouldProcess($cid, 'Rimuovi vecchio backup cifrato Meridian Blue Orca da Pinata')) {
     Invoke-RestMethod -Method Delete -Uri "https://api.pinata.cloud/pinning/unpin/$cid" -Headers $headers | Out-Null
     Write-Host "Rimosso backup Pinata: $cid"
     Start-Sleep -Milliseconds 300
   }
 }
 
-Write-Host "Pulizia Pinata completata: $($ordered.Count) backup Nomad Echo trovati (inclusi legacy), $($obsolete.Count) rimossi, conservazione massima $Keep."
+Write-Host "Pulizia Pinata completata: $($ordered.Count) backup Meridian Blue Orca trovati (inclusi legacy), $($obsolete.Count) rimossi, conservazione massima $Keep."

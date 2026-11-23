@@ -38,7 +38,7 @@ $timestamp = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $archive = if ($ArchivePath) {
   (Resolve-Path -LiteralPath $ArchivePath).Path
 } else {
-  Join-Path $backupDir "nomad-echo-$timestamp.7z"
+  Join-Path $backupDir "meridian-blue-orca-$timestamp.7z"
 }
 New-Item -ItemType Directory -Force -Path $backupDir, $stage | Out-Null
 
@@ -51,7 +51,7 @@ try {
     Expand-Archive -LiteralPath $snapshotZip -DestinationPath $snapshotRepo
     Remove-Item -LiteralPath $snapshotZip -Force
     git -C $snapshotRepo init --initial-branch=main
-    git -C $snapshotRepo config user.name 'Nomad Echo Backup'
+    git -C $snapshotRepo config user.name 'Meridian Blue Orca Backup'
     git -C $snapshotRepo config user.email 'backup@local.invalid'
     git -C $snapshotRepo add --all
     git -C $snapshotRepo commit -m "Snapshot cifrato $timestamp"
@@ -65,7 +65,7 @@ try {
     $ErrorActionPreference = $previousErrorPreference
     if ($bundleVerifyExitCode -ne 0) { throw 'Verifica Git bundle fallita.' }
     Remove-Item -LiteralPath $snapshotRepo -Recurse -Force
-    [IO.File]::WriteAllText((Join-Path $stage 'RECOVERY.txt'), "Nomad Echo`r`nRipristino: git clone project.bundle nomad-echo`r`nEstrazione: 7z x archivio.7z`r`nCronologia completa disponibile su GitHub e GitLab.`r`n", [Text.UTF8Encoding]::new($false))
+    [IO.File]::WriteAllText((Join-Path $stage 'RECOVERY.txt'), "Meridian Blue Orca`r`nRipristino: git clone project.bundle meridian-blue-orca`r`nEstrazione: 7z x archivio.7z`r`nCronologia completa disponibile su GitHub e GitLab.`r`n", [Text.UTF8Encoding]::new($false))
 
     & $sevenZip a -t7z -m0=lzma2 -mx=7 -mhe=on "-p$password" $archive (Join-Path $stage '*') | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Creazione archivio cifrato fallita.' }
@@ -79,8 +79,8 @@ try {
   & (Join-Path $PSScriptRoot 'cleanup-pinata-backups.ps1') -Keep 1 -RequiredFreeBytes (Get-Item -LiteralPath $archive).Length -StorageLimitBytes 1000000000 -ProtectLatestReport:$false
 
   $metadata = [ordered]@{
-    name = "Nomad Echo encrypted backup $timestamp"
-    keyvalues = [ordered]@{ sync_site = 'nomad-echo'; archive_sha = $sha; encrypted = 'aes-256' }
+    name = "Meridian Blue Orca encrypted backup $timestamp"
+    keyvalues = [ordered]@{ sync_site = 'meridian-blue-orca'; archive_sha = $sha; encrypted = 'aes-256' }
   } | ConvertTo-Json -Compress -Depth 4
   $result = $null
   for ($attempt = 1; $attempt -le 3; $attempt++) {
