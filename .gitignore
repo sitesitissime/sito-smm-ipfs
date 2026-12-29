@@ -1,4 +1,19 @@
 /.local/
 /backups/
 /deploy-reports/
+/conversazioni-progetto/
+/tmp/
+/node_modules/
+/dist/
+.env*
+*.log
+*.key
+*.pem
+*.dpapi
+*.sqlite*
+*.db
+*.map
+*.7z
+*.zip
+*.bundle
 

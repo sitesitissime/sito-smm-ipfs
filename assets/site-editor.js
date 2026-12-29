@@ -1,10 +1,5 @@
 (() => {
-  const query = new URLSearchParams(location.search);
-  if (query.get("edit") === "1") sessionStorage.setItem("nomad-site-editor-enabled", "1");
-  if (query.get("edit") === "0") sessionStorage.removeItem("nomad-site-editor-enabled");
-  const editorEnabled = ["localhost", "127.0.0.1"].includes(location.hostname) ||
-    sessionStorage.getItem("nomad-site-editor-enabled") === "1";
-  if (!editorEnabled) return;
+  if (location.hostname !== "127.0.0.1" || window.top !== window.self) return;
 
   const STORAGE_KEY = `nomad-site-layout:${location.pathname}`;
   const host = document.createElement("div");
@@ -51,11 +46,23 @@
   let applying = false;
   const undoStack = [];
 
+  function validated(raw) {
+    const result = Object.create(null);
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return result;
+    for (const [key, value] of Object.entries(raw).slice(0, 1000)) {
+      if (key.length > 1024 || !/^(?:#[\w-]+|body(?:>[a-z][a-z0-9-]*:nth-child\([1-9]\d{0,4}\))+)$/.test(key)) continue;
+      if (!value || typeof value !== "object" || Array.isArray(value)) continue;
+      const {x = 0, y = 0, hidden = false} = value;
+      if (![x, y].every(n => Number.isFinite(n) && Math.abs(n) <= 50000) || typeof hidden !== "boolean") continue;
+      result[key] = {x, y, hidden};
+    }
+    return result;
+  }
   const readState = () => {
-    try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
-    catch { return {}; }
+    try { return validated(JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")); }
+    catch { return Object.create(null); }
   };
-  const writeState = (state) => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const writeState = state => localStorage.setItem(STORAGE_KEY, JSON.stringify(validated(state)));
 
   function elementKey(element) {
     if (element.id && element.id !== "root") return `#${CSS.escape(element.id)}`;
@@ -108,7 +115,10 @@
   }
 
   function findElement(key) {
-    try { return document.querySelector(key); } catch { return null; }
+    try {
+      const element = document.querySelector(key);
+      return editable(element) && elementKey(element) === key ? element : null;
+    } catch { return null; }
   }
 
   function applyState() {
@@ -229,7 +239,7 @@
   }, true);
 
   document.addEventListener("pointerdown", (event) => {
-    if (!active || event.button !== 0) return;
+    if (!active || event.button !== 0 || event.target === host) return;
     const element = pickElement(event.clientX, event.clientY, event.target);
     if (!element) return;
     event.preventDefault();

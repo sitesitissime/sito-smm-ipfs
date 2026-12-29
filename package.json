@@ -1,0 +1,16 @@
+{
+  "name": "meridian-blue-orca",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/public-site.mjs",
+    "test": "node --test scripts/security.test.mjs",
+    "editor": "node scripts/editor.mjs"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
